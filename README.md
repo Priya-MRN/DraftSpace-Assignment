@@ -2,7 +2,7 @@
 
 A lightweight document editor inspired by Google Docs: write rich-text documents, import text and Markdown files, and share documents with other users as a viewer or an editor.
 
-- **Live demo:** https://draftspace-2wol.onrender.com (free hosting: the first visit after a quiet period can take up to a minute to wake up)
+- **Live demo:** https://draftspace-2wol.onrender.com (free hosting: the first visit after a quiet period can take up to a minute to wake up; the free database runs until 18 January 2027. If it is slow or down, see "If the live site does not respond" in [SUBMISSION.md](SUBMISSION.md))
 - **Demo accounts** (password for both: `password`)
   - `alice@draftspace.test` owns three sample documents
   - `bob@draftspace.test` has one of them shared as editor and one as viewer
@@ -26,30 +26,88 @@ Only `.txt` and `.md` (`.markdown`) files, UTF-8, up to 1 MB. This is also state
 
 ## Run it locally
 
-### Option A: Docker (nothing else to install)
+You do not need to run anything to review the product: the live demo above is the same build. These steps are for running it on your own machine.
+
+There are two ways. **Option A is the quickest** and needs only Docker.
+
+| | Option A: Docker | Option B: PHP and Node |
+|---|---|---|
+| You need | Docker Desktop (or Docker Engine with Compose) | PHP 8.2 or newer with the `pdo_sqlite` extension, Composer 2, Node 20 or newer |
+| Database | PostgreSQL, started for you | SQLite, a single file |
+| Opens at | http://localhost:8080 | http://localhost:8000 |
+| First run takes | A few minutes (it builds the image) | A few minutes (it downloads dependencies) |
+
+### Step 1: get the code
+
+Either unzip `DraftSpace-source.zip` and open the `DraftSpace` folder inside it, or clone the repository:
 
 ```bash
-docker compose up --build
+git clone https://github.com/Priya-MRN/DraftSpace-Assignment.git
+cd DraftSpace-Assignment
 ```
 
-Open http://localhost:8080. This runs the same image as the live demo, with PostgreSQL. The database is migrated and the demo accounts are seeded on start.
+Run every command below from inside that folder.
 
-### Option B: PHP and Node on your machine
+### Option A: Docker
 
-Needs PHP 8.2+ (with `pdo_sqlite`), Composer and Node 20+.
+1. Make sure Docker is running.
+2. Start the app:
+
+   ```bash
+   docker compose up --build
+   ```
+
+3. Wait until the log shows `FrankenPHP started` and `server running`. On start, the container creates the database tables and the two demo accounts by itself.
+4. Open http://localhost:8080 and sign in (see [Sign in](#sign-in) below).
+
+To stop it, press `Ctrl+C`. To stop it and delete its database as well:
 
 ```bash
-cp .env.example .env
-composer install
-php artisan key:generate
-touch database/database.sqlite        # Windows: type nul > database\database.sqlite
-php artisan migrate --seed
-npm install
-npm run build
-php artisan serve
+docker compose down -v
 ```
 
-Open http://localhost:8000. For live reload while developing, run `npm run dev` beside `php artisan serve` instead of `npm run build`.
+### Option B: PHP and Node
+
+Run these in order. Each line must finish without an error before the next.
+
+```bash
+cp .env.example .env                  # 1. settings file (SQLite is already selected in it)
+composer install                      # 2. PHP dependencies
+php artisan key:generate              # 3. encryption key, written into .env
+touch database/database.sqlite        # 4. empty database file
+php artisan migrate --seed            # 5. tables, two demo accounts, sample documents
+npm install                           # 6. frontend dependencies
+npm run build                         # 7. compile the frontend
+php artisan serve                     # 8. start the server
+```
+
+On Windows Command Prompt, use `copy .env.example .env` for line 1 and `type nul > database\database.sqlite` for line 4. In Git Bash or PowerShell the lines above work as written.
+
+Open http://localhost:8000 and sign in. To stop the server, press `Ctrl+C`.
+
+While developing, run `npm run dev` in a second terminal instead of `npm run build`, so frontend changes show up without rebuilding.
+
+### Sign in
+
+The login page has a button for each demo account. Click one, then **Log in**.
+
+| Account | Email | Password |
+|---|---|---|
+| Alice (owner) | `alice@draftspace.test` | `password` |
+| Bob (shared with) | `bob@draftspace.test` | `password` |
+
+You should see the dashboard with three documents for Alice, or two under "Shared with me" for Bob. You can also register your own account.
+
+### If something goes wrong
+
+| Problem | Fix |
+|---|---|
+| `port is already allocated` or `address already in use` | Something else is using the port. Option A: change `"8080:8080"` to `"8081:8080"` in `compose.yaml` and open port 8081. Option B: run `php artisan serve --port=8001` |
+| Blank page, or `Vite manifest not found` (Option B) | The frontend was not built. Run `npm run build` |
+| `could not find driver` (Option B) | PHP is missing the SQLite extension. Enable `pdo_sqlite` in `php.ini`, or use Option A |
+| `No application encryption key has been specified` (Option B) | Run `php artisan key:generate` |
+| The demo accounts cannot sign in (Option B) | The database was not seeded. Run `php artisan migrate:fresh --seed` (this resets all data) |
+| Want a clean start | Option A: `docker compose down -v`, then `docker compose up --build`. Option B: `php artisan migrate:fresh --seed` |
 
 ## Tests
 
@@ -57,7 +115,7 @@ Open http://localhost:8000. For live reload while developing, run `npm run dev` 
 php artisan test
 ```
 
-54 feature tests run against an in-memory SQLite database. The ones about this product are in `tests/Feature/Document*.php`:
+Needs the Option B setup (at least `cp .env.example .env`, `composer install` and `php artisan key:generate`). 54 feature tests run against an in-memory SQLite database, so they do not touch your local data. The ones about this product are in `tests/Feature/Document*.php`:
 
 - `DocumentTest`: create, save and reopen with formatting intact, rename, validation, and that unsafe or malformed content is cleaned before it is stored
 - `DocumentSharingTest`: every role against every action (no access, viewer, editor, owner), share validation, and the owned/shared split on the dashboard

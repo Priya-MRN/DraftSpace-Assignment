@@ -29,6 +29,31 @@ The login page has a button for each. You can also register a new account and sh
 4. In a private window, sign in as Bob. The shared document is under "Shared with me" and is read-only. Paste the URL of one of Alice's unshared documents: access is refused.
 5. As Alice, change Bob to Editor. Bob reloads and can now edit.
 
+## If the live site does not respond
+
+The live demo runs on Render's free tier, which has two limits worth knowing about:
+
+| What you see | Why | What to do |
+|---|---|---|
+| The first page takes up to a minute to load | The free web service sleeps after a period with no visitors and wakes on the next request | Wait for it to load once. After that it responds normally |
+| A "502" or "service unavailable" page right after a long wait | The service was still waking up when the request timed out | Reload the page |
+| Sign-in or documents fail after **18 January 2027** | Render's free PostgreSQL database expires on that date | Run the project locally (below), or contact me and I will restore the demo: priyadharshiniarumugam52@gmail.com |
+
+The product does not depend on the hosted copy. To run the same build on your own machine with one command:
+
+```bash
+docker compose up --build
+```
+
+Then open http://localhost:8080. It starts the same Docker image with PostgreSQL and creates the two demo accounts. Full steps, including a non-Docker option, are in `README.md`.
+
+## Contact
+
+Priyadharshini Arumugam
+
+- Email: priyadharshiniarumugam52@gmail.com
+- Portfolio: https://priya-mrn.github.io/portfolio/
+
 ## Status
 
 **Working end to end:** create, rename, edit, autosave, reopen, delete; bold, italic, underline, headings, bulleted and numbered lists, quotes; `.txt` and `.md` import; sharing with viewer and editor roles, role change and revoke; separate owned and shared lists; Markdown export; registration and login; 54 automated tests.
