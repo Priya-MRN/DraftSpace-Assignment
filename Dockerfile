@@ -21,6 +21,10 @@ RUN npm run build
 # 3. Runtime: FrankenPHP serves public/ and runs PHP in one process
 FROM dunglas/frankenphp:1-php8.4 AS app
 RUN install-php-extensions pdo_pgsql pdo_mysql intl zip opcache
+# The base image gives the binary a file capability so it can bind ports below
+# 1024. Hosts that forbid added capabilities (Render) then refuse to start it
+# ("Operation not permitted"). We listen on a high port, so drop it.
+RUN setcap -r /usr/local/bin/frankenphp
 WORKDIR /app
 COPY . .
 COPY --from=vendor /app/vendor ./vendor
