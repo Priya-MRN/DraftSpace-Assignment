@@ -1,0 +1,39 @@
+# Render Blueprint: in the Render dashboard choose New > Blueprint and pick this repo.
+# Free web service built from the Dockerfile, plus a free Postgres database.
+databases:
+  - name: draftspace-db
+    plan: free
+    databaseName: draftspace
+    user: draftspace
+
+services:
+  - type: web
+    name: draftspace
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: DraftSpace
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      # Render generates a random 256-bit base64 value; start.sh adds Laravel's "base64:" prefix.
+      - key: APP_KEY
+        generateValue: true
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: draftspace-db
+          property: connectionString
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: LOG_CHANNEL
+        value: stderr
