@@ -7,8 +7,10 @@
 | Architecture note | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | AI workflow note | [AI-WORKFLOW.md](AI-WORKFLOW.md) |
 | Live product URL | https://draftspace-2wol.onrender.com (free hosting: the first visit after a quiet period can take up to a minute to wake up) |
-| Walkthrough video URL | `walkthrough/video-url.txt` in the Drive folder |
+| Walkthrough video URL | `video-url.txt` in the Drive folder |
 | Screenshots | `screenshots/` in the Drive folder |
+| Live URL and test accounts | `LIVE-URL-AND-ACCOUNTS.txt` in the Drive folder |
+| Source code zip | `source-code/DraftSpace-source.zip` in the Drive folder |
 
 ## Accounts for review
 
