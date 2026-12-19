@@ -2,7 +2,7 @@
 
 A lightweight document editor inspired by Google Docs: write rich-text documents, import text and Markdown files, and share documents with other users as a viewer or an editor.
 
-- **Live demo:** _add URL after deployment_
+- **Live demo:** https://draftspace-2wol.onrender.com (free hosting: the first visit after a quiet period can take up to a minute to wake up)
 - **Demo accounts** (password for both: `password`)
   - `alice@draftspace.test` owns three sample documents
   - `bob@draftspace.test` has one of them shared as editor and one as viewer

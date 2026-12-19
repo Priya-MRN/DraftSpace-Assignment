@@ -19,7 +19,7 @@ In order:
 | Frontend | Vue 3, TypeScript, Inertia, Tailwind, shadcn-vue components | Server-driven pages without building a separate API and client-side router |
 | Editor | Tiptap 3 (ProseMirror) | A real schema-based editor. Building rich text from scratch would have used the whole timebox |
 | Database | PostgreSQL in production, SQLite for local development and tests | Portable migrations; no database-specific queries |
-| Hosting | One Docker image (FrankenPHP) | Same image locally and deployed; no host-specific build setup |
+| Hosting | One Docker image (FrankenPHP) on Render, with Render Postgres | Same image locally and deployed; free for reviewers and no card needed |
 
 I started from the official Laravel Vue starter kit so login, registration, layout and UI components were not time spent.
 
